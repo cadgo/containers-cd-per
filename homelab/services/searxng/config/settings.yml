@@ -1,0 +1,49 @@
+# =============================================================================
+# SearXNG — settings.yml
+# Todo lo no declarado aquí viene de los defaults de la imagen (use_default_settings).
+# Referencias:
+#   https://docs.searxng.org/admin/settings/index.html
+# =============================================================================
+use_default_settings: true
+
+general:
+  instance_name: "homelab"
+  enable_metrics: false
+  donation_url: false
+  # Requerido por los motores wikipedia/wikidata/openstreetmap; si falta,
+  # esos motores no arrancan. No se publica en ningún lado del buscador.
+  contact_url: "https://github.com/cadgo"
+
+server:
+  # Reemplazado en runtime por la variable de entorno SEARXNG_SECRET (.env).
+  # El valor de aquí es el placeholder que trae la imagen oficial.
+  secret_key: "ultrasecretkey"
+  # Bot protection. Activar solo si el servicio se expone fuera de la LAN
+  # (requiere valkey, que ya está levantado). Con limiter activo, el uso
+  # normal desde el navegador puede recibir 429 hasta pasar el challenge.
+  limiter: false
+  image_proxy: true
+  # base_url: "https://searx.TUDOMINIO.mx/"   # descomentar al poner reverse proxy
+
+search:
+  safe_search: 0
+  default_lang: "es"
+  formats:
+    - html
+    - json
+
+ui:
+  default_locale: "es"
+  theme_args:
+    simple_style: "auto"
+
+valkey:
+  # Mismo hostname que el servicio en compose.yaml
+  url: valkey://valkey:6379/0
+
+outgoing:
+  request_timeout: 6.0
+  max_request_timeout: 12.0
+  pool_connections: 100
+  pool_maxsize: 10
+  enable_http2: true

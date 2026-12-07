@@ -1,0 +1,179 @@
+mqtt:
+  enabled: false
+
+detectors:
+  cpu1:
+    type: cpu
+
+record:
+  enabled: true
+  continuous:
+    days: 30
+  motion:
+    days: 7
+snapshots:
+  enabled: true
+  retain:
+    default: 7
+
+cameras:
+  ezviz_h8:
+    ffmpeg:
+      inputs:
+        - path: 
+            rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@10.20.2.192:554/1
+          roles:
+            - record
+            - detect
+            - audio
+    detect:
+      enabled: true
+      width: 2304
+      height: 1296
+      fps: 5
+
+    motion:
+      threshold: 27
+      contour_area: 10
+      improve_contrast: true
+  tapo_patio:
+    ffmpeg:
+      inputs:
+        - path: 
+            rtsp://{FRIGATE_TAPO_USER}:{FRIGATE_TAPO_PASSWORD}@10.20.2.105:554/stream2
+          roles:
+            - detect
+            - audio
+        - path: 
+            rtsp://{FRIGATE_TAPO_USER}:{FRIGATE_TAPO_PASSWORD}@10.20.2.105:554/stream1
+          roles:
+            - record
+    detect:
+      enabled: true
+      width: 640
+      height: 360
+      fps: 5
+
+    zones:
+      casavecina:
+        coordinates: 0.048,0.052,0.013,0.599,0.349,0.242,0.378,0.168,0.35,0.111
+        enabled: true
+        inertia: 3
+        loitering_time: 0
+      plano_superior:
+        coordinates: 0.44,0.11,0.769,0.124,0.777,0.404,0.349,0.42
+        enabled: true
+        inertia: 3
+        loitering_time: 0
+        friendly_name: plano superior
+        objects: person
+      puerta_patio:
+        coordinates: 0.753,0.522,0.543,0.522,0.515,0.956,0.732,0.964
+        enabled: true
+        inertia: 3
+        loitering_time: 0
+        friendly_name: puerta patio
+        objects: person
+    motion:
+      mask:
+        tenededor:
+          friendly_name: tenededor
+          enabled: true
+          coordinates: 0.181,0.679,0.056,0.938,0.475,0.982,0.241,0.703
+  tapo_cochera:
+    ffmpeg:
+      inputs:
+        - path: 
+            rtsp://{FRIGATE_TAPO_USER}:{FRIGATE_TAPO_PASSWORD}@10.20.2.102:554/stream2
+          roles:
+            - detect
+            - audio
+        - path: 
+            rtsp://{FRIGATE_TAPO_USER}:{FRIGATE_TAPO_PASSWORD}@10.20.2.102:554/stream1
+          roles:
+            - record
+    detect:
+      enabled: true
+      width: 640
+      height: 360
+      fps: 5
+
+    objects:
+      track:
+        - person
+        - dog
+        - door
+        - window
+        - knife
+        - eye glasses
+        - cat
+    motion:
+      threshold: 40
+      contour_area: 10
+      improve_contrast: true
+      mask:
+        tendederos:
+          friendly_name: Tendederos
+          enabled: true
+          coordinates: 
+            0.075,0.804,0.698,0.887,0.694,0.964,0.07,0.98,0.075,0.783,0.08,0.761
+    zones:
+      puerta_calle:
+        coordinates: 0.195,0.555,0.278,0.54,0.292,0.78,0.222,0.841
+        enabled: true
+        inertia: 3
+        loitering_time: 0
+        friendly_name: Puerta calle
+      puerta_casa:
+        coordinates: 0.735,0.382,0.929,0.325,0.917,0.951,0.787,0.988,0.748,0.39
+        enabled: true
+        inertia: 3
+        loitering_time: 0
+        objects: person
+        friendly_name: Puerta casa
+      patio_frente:
+        coordinates: 0.313,0.49,0.317,0.552,0.552,0.531,0.543,0.422
+        enabled: true
+        inertia: 3
+        loitering_time: 0
+        friendly_name: Patio frente
+      apertura_cochera:
+        coordinates: 0.004,0.525,0.127,0.498,0.126,0.626,0.015,0.763
+        enabled: true
+        inertia: 3
+        loitering_time: 0
+        friendly_name: Apertura cochera
+version: 0.18-0
+classification:
+  custom:
+    test:
+      enabled: true
+      name: test
+      threshold: 0.8
+      object_config:
+        objects:
+          - person
+        classification_type: attribute
+objects:
+  track:
+    - person
+    - dog
+    - door
+    - window
+    - knife
+    - eye glasses
+    - backpack
+    - cat
+detect:
+  enabled: true
+audio:
+  enabled: true
+  listen:
+    - bark
+    - fire_alarm
+    - speech
+    - yell
+    - alarm
+    - chatter
+semantic_search:
+  enabled: true

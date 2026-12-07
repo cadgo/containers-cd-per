@@ -1,0 +1,5 @@
+# Esta carpeta está VIVA: Frigate escribe aquí su base de datos, su secreto
+# JWT, locks y la caché de modelos. Solo se versiona la configuración.
+*
+!.gitignore
+!config.yml

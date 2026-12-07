@@ -1,0 +1,25 @@
+# =============================================================================
+# homelab — orquestador raíz
+# Un solo proyecto Compose (`docker compose up -d` levanta todo), pero cada
+# servicio vive en su carpeta con sus propias rutas relativas.
+# =============================================================================
+name: homelab
+
+include:
+  - services/frigate/compose.yaml
+  - services/searxng/compose.yaml
+  # - services/traefik/compose.yaml
+  # - services/adguardhome/compose.yaml
+  # - services/<nuevo>/compose.yaml
+
+networks:
+  # Red de borde: aquí se conectan los servicios que publican puertos y,
+  # más adelante, el reverse proxy.
+  proxy:
+    name: proxy
+
+  # Red sin salida a Internet, para servicios que solo deben verse entre ellos
+  # (bases de datos, caches). Nadie la usa todavía.
+  internal:
+    name: internal
+    internal: true

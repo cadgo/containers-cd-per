@@ -1,0 +1,60 @@
+# =============================================================================
+# Frigate NVR — https://docs.frigate.video
+#
+# Separación de responsabilidades:
+#   ./config/config.yml  -> configuración versionada (Git)
+#   ../../data/frigate/config -> estado vivo (frigate.db, jwt, model_cache)
+#   ../../data/frigate/media  -> grabaciones (pesado, fuera de Git)
+#   Rutas relativas: funcionan igual desde Windows, WSL y Linux.
+# =============================================================================
+services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:0.18.3
+    # Digest de referencia (reproducibilidad estricta):
+    # ghcr.io/blakeblackshear/frigate@sha256:d1a3e0008557bb3f3314d442ecd4ba68e9b16ab7872d64612649f7a6e5156635
+    container_name: frigate
+    restart: unless-stopped
+
+    # Frigate usa memoria compartida para el detector y los decodificadores.
+    shm_size: "512mb"
+
+    environment:
+      TZ: ${TZ:?definir TZ en .env}
+      FRIGATE_RTSP_USER: ${FRIGATE_RTSP_USER:?falta en .env}
+      FRIGATE_RTSP_PASSWORD: ${FRIGATE_RTSP_PASSWORD:?falta en .env}
+      FRIGATE_TAPO_USER: ${FRIGATE_TAPO_USER:?falta en .env}
+      FRIGATE_TAPO_PASSWORD: ${FRIGATE_TAPO_PASSWORD:?falta en .env}
+      FRIGATE_C6N_PASSWORD: ${FRIGATE_C6N_PASSWORD:-}
+
+    volumes:
+      # Rutas RELATIVAS a este archivo: se resuelven igual desde Windows,
+      # WSL y Linux (Compose las ancla en services/frigate/).
+      # Estado vivo (no versionado, sí respaldado)
+      - ../../data/frigate/config:/config
+      # Configuración: el archivo del repo es la fuente de verdad
+      - ./config/config.yml:/config/config.yml
+      # Grabaciones (pesado)
+      - ../../data/frigate/media:/media/frigate
+
+    tmpfs:
+      # Cache de ffmpeg en RAM y con límite: evita que crezca sin control
+      - /tmp/cache:size=1000000000
+
+    ports:
+      # UI sin autenticación: SOLO localhost del host
+      - "127.0.0.1:5000:5000"
+      # UI autenticada (HTTPS), restream RTSP y WebRTC: LAN
+      - "8971:8971"
+      - "8554:8554"
+      - "8555:8555/tcp"
+      - "8555:8555/udp"
+
+    networks:
+      - proxy
+
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:5000/api/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

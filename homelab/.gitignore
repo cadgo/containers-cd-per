@@ -1,0 +1,126 @@
+# =============================================================================
+# homelab/.gitignore — reglas locales del homelab
+#
+# Regla de oro: a Git SOLO entra configuración versionable.
+# Datos persistentes, secretos, bases de datos y artefactos de runtime quedan
+# FUERA. Se respaldan por backup (restic/Kopia), nunca por `git add`.
+#
+# Este archivo cubre todo el subárbol homelab/. El resto del repo
+# (docker/, K8/, cloudinit/) no tiene reglas: es material de laboratorio.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1) SECRETOS — nunca al repositorio
+# -----------------------------------------------------------------------------
+.env
+.env.*
+# ...pero la plantilla documentada SÍ se versiona
+!.env.example
+
+**/.env
+**/.env.*
+!**/.env.example
+
+secrets/
+**/secrets/
+
+# Llaves y certificados
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+
+# -----------------------------------------------------------------------------
+# 2) DATOS PERSISTENTES DE CONTENEDORES
+#    Pesados o de estado: jamás en Git, siempre en backup.
+# -----------------------------------------------------------------------------
+data/
+**/data/
+media/
+**/media/
+recordings/
+**/recordings/
+cache/
+**/cache/
+backups/
+**/backups/
+
+# Bases de datos SQLite y WAL (Frigate, AdGuard, etc.)
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+
+# -----------------------------------------------------------------------------
+# 3) ESTADO INTERNO DE APLICACIONES (lo escribe la app, no se versiona)
+# -----------------------------------------------------------------------------
+# Frigate: secreto de sesión, cachés de modelos, locks y estado en runtime
+**/config/.jwt_secret
+**/config/.exports
+**/config/.runtime_state.json
+**/config/.runtime_state.json.lock
+**/config/.search_stats.json
+**/config/.vacuum
+**/config/model_cache/
+**/config/*.lock
+
+# Logs y volcados
+*.log
+*.logs
+**/logs/
+
+# -----------------------------------------------------------------------------
+# 4) COPIAS Y ARCHIVOS TEMPORALES
+# -----------------------------------------------------------------------------
+*.bak
+*.bak-*
+*.backup
+*.old
+*.orig
+*.rej
+*.save
+*- copia.*
+* - copia.*
+*~
+*.tmp
+*.swp
+*.swo
+
+# -----------------------------------------------------------------------------
+# 5) OVERRIDES LOCALES DE COMPOSE (ajustes por máquina, no compartidos)
+# -----------------------------------------------------------------------------
+compose.override.yaml
+compose.override.yml
+docker-compose.override.yaml
+docker-compose.override.yml
+*.local.yaml
+*.local.yml
+
+# -----------------------------------------------------------------------------
+# 6) SISTEMA OPERATIVO Y EDITORES
+# -----------------------------------------------------------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+.DS_Store
+
+.vscode/
+.idea/
+*.code-workspace
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+dist/

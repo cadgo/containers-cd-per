@@ -1,0 +1,62 @@
+# =============================================================================
+# SearXNG — buscador autoalojado (metabuscador)
+# https://docs.searxng.org/admin/installation-docker.html
+#
+# Basado en el compose oficial (container/docker-compose.yml) adaptado a nuestra
+# arquitectura:
+#   - secretos por variables de entorno (no .env suelto por servicio)
+#   - datos en ../../data/searxng (bind mounts, respaldables)
+#   - settings.yml versionado en ./config
+#   - valkey sin salida a Internet (red internal)
+# =============================================================================
+services:
+  searxng:
+    image: docker.io/searxng/searxng:2026.12.4-e734a72f5
+    # digest de referencia: sha256:a20a461d9fc6b6ac3715291d8aa2b180ba0ce479a0663cbe068a5ee95e77f7b9
+    container_name: searxng
+    restart: unless-stopped
+
+    environment:
+      TZ: ${TZ:?definir TZ en .env}
+      # Sobreescribe server.secret_key de settings.yml
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?falta en .env}
+      # URL de valkey (sobreescribe valkey.url de settings.yml)
+      SEARXNG_VALKEY_URL: valkey://valkey:6379/0
+
+    volumes:
+      # Configuración: versionada en Git
+      - ./config:/etc/searxng
+      # Caché (favicons, thumbnails): datos, fuera de Git
+      - ../../data/searxng/cache:/var/cache/searxng
+
+    ports:
+      # Solo accesible desde el propio host. Para usarlo desde el móvil/LAN,
+      # ver README (cambiar a "8080:8080" y abrir firewall).
+      - "127.0.0.1:8080:8080"
+
+    depends_on:
+      - valkey
+
+    networks:
+      # Egress para consultar los motores de búsqueda + hablar con valkey
+      - proxy
+      - internal
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/healthz || wget -q --spider http://localhost:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  valkey:
+    image: docker.io/valkey/valkey:9-alpine
+    container_name: searxng-valkey
+    restart: unless-stopped
+    # Mismo comando que el compose oficial: persistencia ligera cada 60/300 s
+    command: valkey-server --save 300 1 --save 60 1000 --loglevel warning
+    volumes:
+      - ../../data/searxng/valkey:/data
+    networks:
+      # Sin salida a Internet: solo habla con searxng
+      - internal
